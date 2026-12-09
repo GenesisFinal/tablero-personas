@@ -1595,11 +1595,41 @@
       outline: none;
     }
 
+    .deck-item-ctx-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 0 5px;
+    }
+
     .deck-item-ctx {
       font-size: 10px;
       color: #666661;
       line-height: 1.3;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .deck-item-group-sel {
+      height: 20px;
       padding: 0 5px;
+      border: 1px solid #d1d1d8;
+      border-radius: 4px;
+      background: #f8f8fb;
+      color: #30302d;
+      font-family: inherit;
+      font-size: 9.8px;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+      flex-shrink: 0;
+    }
+
+    .deck-item-group-sel:focus {
+      border-color: #e20039;
+      background: #ffffff;
     }
 
     .deck-item-note-input {
@@ -1983,23 +2013,147 @@
       overflow: hidden;
     }
 
-    /* Gráficos HD 2x */
+    /* Gráficos HD 2x — 1 gráfico individual o grilla 1×2 / 2×2 */
     .deck-chart-stage {
       flex: 1 1 auto;
       min-height: 0;
+      width: 100%;
       display: flex;
       flex-direction: column;
-      align-items: center;
+      align-items: stretch;
       justify-content: center;
-      gap: 3mm;
+      gap: 2.5mm;
     }
 
-    .deck-chart-stage img {
-      max-width: 100%;
-      max-height: 100%;
+    .deck-chart-single-img-box {
+      position: relative;
+      flex: 1 1 auto;
       min-height: 0;
+      width: 100%;
+    }
+
+    .deck-chart-single-img-box img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       object-fit: contain;
       display: block;
+    }
+
+    .deck-chart-grid {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      display: grid;
+      gap: 4mm;
+    }
+
+    .deck-chart-grid.chart-layout-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: minmax(0, 1fr);
+    }
+
+    .deck-chart-grid.chart-layout-3,
+    .deck-chart-grid.chart-layout-4 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+      gap: 3.2mm 4mm;
+    }
+
+    .deck-chart-grid.chart-layout-3 .deck-chart-cell:nth-child(3) {
+      grid-column: 1 / -1;
+      width: calc(50% - 2mm);
+      justify-self: center;
+    }
+
+    .deck-chart-cell {
+      background: #ffffff;
+      border: 1.2px solid #d8dae3;
+      border-top: 3.5px solid #e20039;
+      border-radius: 8px;
+      padding: 2.4mm 3.4mm 2.2mm;
+      display: flex;
+      flex-direction: column;
+      gap: 1.6mm;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      box-sizing: border-box;
+    }
+
+    .deck-chart-cell:nth-child(2) { border-top-color: #4183ca; }
+    .deck-chart-cell:nth-child(3) { border-top-color: #3ac792; }
+    .deck-chart-cell:nth-child(4) { border-top-color: #ff593e; }
+
+    .deck-chart-cell-hdr {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      border-bottom: 1px solid #eef0f4;
+      padding-bottom: 1.4mm;
+    }
+
+    .deck-chart-cell-title {
+      margin: 0;
+      font-size: 9.2pt;
+      font-weight: 700;
+      color: #30302d;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .deck-chart-grid.chart-layout-2 .deck-chart-cell-title {
+      font-size: 10.2pt;
+    }
+
+    .deck-chart-cell-ctx {
+      font-size: 7pt;
+      font-weight: 600;
+      color: #666661;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .deck-chart-cell-img-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+    }
+
+    .deck-chart-cell-img-wrap img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .deck-chart-cell-notes {
+      flex-shrink: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+    }
+
+    .deck-chart-cell-notes span {
+      font-size: 6.4pt;
+      font-weight: 600;
+      padding: 1.5px 6px;
+      border-radius: 4px;
+      background: #eef4fb;
+      border: 1px solid #b6d0ee;
+      color: #1f4a7c;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
     }
 
     /* Tarjetas KPI en diapositivas (borde superior de color estilo Balances Mercado Asegurador) */
@@ -7071,12 +7225,20 @@
           <label for="inp_deck_cover_subtitle">Subtítulo / Reunión</label>
           <input type="text" id="inp_deck_cover_subtitle" class="deck-inline-input" maxlength="140" oninput="DeckBuilder.onCoverFieldChange()" />
         </div>
-        <div class="deck-field full">
-          <label for="sel_deck_kpi_group">Agrupación de tarjetas KPI por diapositiva</label>
+        <div class="deck-field">
+          <label for="sel_deck_kpi_group">Tarjetas KPI por slide</label>
           <select id="sel_deck_kpi_group" class="deck-inline-input" onchange="DeckBuilder.onKpiGroupChange(this.value)">
-            <option value="4" selected>Hasta 4 KPIs por diapositiva (cuadrícula 2×2 / 1×2)</option>
-            <option value="2">Hasta 2 KPIs por diapositiva (1×2 ampliadas)</option>
-            <option value="1">1 KPI suelto por diapositiva</option>
+            <option value="4" selected>Hasta 4 KPIs (2×2 / 1×2)</option>
+            <option value="2">Hasta 2 KPIs (1×2)</option>
+            <option value="1">1 KPI por slide</option>
+          </select>
+        </div>
+        <div class="deck-field">
+          <label for="sel_deck_chart_group">Gráficos por slide</label>
+          <select id="sel_deck_chart_group" class="deck-inline-input" onchange="DeckBuilder.onChartGroupChange(this.value)">
+            <option value="1" selected>1 gráfico por slide (1×1)</option>
+            <option value="2">Hasta 2 gráficos (1×2)</option>
+            <option value="4">Hasta 4 gráficos (2×2)</option>
           </select>
         </div>
       </div>
@@ -7134,6 +7296,7 @@
         coverTitle: 'Tablero de Gestión — Seguros de Personas',
         coverSubtitle: 'La Segunda Seguros · Producción, Cartera, Siniestralidad y Mercado SSN',
         kpiGroupSize: 4,
+        chartGroupSize: 1,
         items: []
       };
 
@@ -7203,11 +7366,16 @@
           if (![1, 2, 4].includes(kpiSize)) {
             kpiSize = parsed.groupLooseKpis === false ? 1 : 4;
           }
+          let chartSize = Number(parsed.chartGroupSize);
+          if (![1, 2, 4].includes(chartSize)) {
+            chartSize = 1;
+          }
           return {
             coverEnabled: typeof parsed.coverEnabled === 'boolean' ? parsed.coverEnabled : DEFAULT_STATE.coverEnabled,
             coverTitle: typeof parsed.coverTitle === 'string' ? parsed.coverTitle : DEFAULT_STATE.coverTitle,
             coverSubtitle: typeof parsed.coverSubtitle === 'string' ? parsed.coverSubtitle : DEFAULT_STATE.coverSubtitle,
             kpiGroupSize: kpiSize,
+            chartGroupSize: chartSize,
             items: Array.isArray(parsed.items) ? parsed.items : []
           };
         } catch (err) {
@@ -7221,6 +7389,7 @@
           coverTitle: DEFAULT_STATE.coverTitle,
           coverSubtitle: DEFAULT_STATE.coverSubtitle,
           kpiGroupSize: DEFAULT_STATE.kpiGroupSize,
+          chartGroupSize: DEFAULT_STATE.chartGroupSize,
           items: []
         };
       }
@@ -7606,7 +7775,8 @@
           imgDataUrl,
           imgWidth: targetW,
           imgHeight: targetH,
-          chartNotes
+          chartNotes,
+          groupMode: 'auto'
         };
         addItem(item, `Agregado a la presentación (${state.items.length + 1})`);
         flashAddedButton(btn, false);
@@ -7858,6 +8028,13 @@
         const slides = [];
         const itemSlideRanges = {};
         const maxKpiPerSlide = Math.min(4, Math.max(1, Number(state.kpiGroupSize) || 4));
+        const maxChartPerSlide = [1, 2, 4].includes(Number(state.chartGroupSize)) ? Number(state.chartGroupSize) : 1;
+
+        const getEffectiveChartCap = (chartIt) => {
+          const gm = String((chartIt && chartIt.groupMode) || 'auto');
+          if (gm === '1' || gm === '2' || gm === '4') return Number(gm);
+          return maxChartPerSlide;
+        };
 
         if (state.coverEnabled) {
           slides.push({
@@ -7943,19 +8120,78 @@
             continue;
           }
 
-          // Gráfico HD 2x
+          // Gráficos HD 2x (1 por slide o agrupados de a 2 [1×2] o hasta 4 [2×2])
           if (it.type === 'chart') {
+            let cap = getEffectiveChartCap(it);
+            if (cap <= 1) {
+              const sNum = slides.length + 1;
+              slides.push({
+                kind: 'chart',
+                title: it.title,
+                charts: [it],
+                imgDataUrl: it.imgDataUrl,
+                chartNotes: it.chartNotes || [],
+                note: (it.note || '').trim(),
+                source: it.source
+              });
+              itemSlideRanges[it.id] = { start: sNum, end: sNum, groupedCount: 1 };
+              idx++;
+              continue;
+            }
+
+            const chartSlice = [it];
+            let j = idx + 1;
+            while (j < items.length && items[j].type === 'chart' && chartSlice.length < cap) {
+              const nextGm = String(items[j].groupMode || 'auto');
+              if (nextGm === '1') break;
+              if (nextGm === '2' || nextGm === '4') {
+                const mergedCap = Math.min(cap, Number(nextGm));
+                if (chartSlice.length >= mergedCap) break;
+                cap = mergedCap;
+              }
+              chartSlice.push(items[j]);
+              j++;
+            }
+
             const sNum = slides.length + 1;
+            chartSlice.forEach(g => {
+              itemSlideRanges[g.id] = {
+                start: sNum,
+                end: sNum,
+                groupedCount: chartSlice.length
+              };
+            });
+
+            let slideTitle = chartSlice[0].title;
+            if (chartSlice.length > 1) {
+              const joinedTitles = chartSlice.map(g => g.title).join(' · ');
+              const uniqueMods = Array.from(new Set(chartSlice.map(g => g.moduleName).filter(Boolean)));
+              if (joinedTitles.length <= 72) {
+                slideTitle = joinedTitles;
+              } else if (uniqueMods.length === 1) {
+                slideTitle = `${uniqueMods[0]} — Panel de Gráficos`;
+              } else if (uniqueMods.length > 1) {
+                slideTitle = `${uniqueMods.join(' · ')} — Panel Comparativo`;
+              } else {
+                slideTitle = joinedTitles;
+              }
+            }
+
+            const combinedNotes = chartSlice
+              .map(g => (g.note && g.note.trim()) ? (chartSlice.length > 1 ? `${g.title}: ${g.note.trim()}` : g.note.trim()) : '')
+              .filter(Boolean)
+              .join(' · ');
+
             slides.push({
               kind: 'chart',
-              title: it.title,
-              imgDataUrl: it.imgDataUrl,
-              chartNotes: it.chartNotes || [],
-              note: (it.note || '').trim(),
-              source: it.source
+              title: slideTitle,
+              charts: chartSlice,
+              imgDataUrl: chartSlice[0].imgDataUrl,
+              chartNotes: chartSlice[0].chartNotes || [],
+              note: combinedNotes,
+              source: chartSlice[0].source
             });
-            itemSlideRanges[it.id] = { start: sNum, end: sNum, groupedCount: 1 };
-            idx++;
+            idx = j;
             continue;
           }
 
@@ -8012,15 +8248,51 @@
         // Diapositivas interiores limpias estilo Balances Mercado Asegurador
         let bodyHtml = '';
         if (slide.kind === 'chart') {
-          const notesHtml = (slide.chartNotes && slide.chartNotes.length)
-            ? `<div class="deck-slide-notes">${slide.chartNotes.map(n => `<p class="chart-info-note">${escapeHtml(n)}</p>`).join('')}</div>`
-            : '';
-          bodyHtml = `
-            <div class="deck-chart-stage">
-              <img src="${slide.imgDataUrl}" alt="${escapeHtml(slide.title)}" />
-              ${notesHtml}
-            </div>
-          `;
+          const chartItems = (slide.charts && slide.charts.length)
+            ? slide.charts
+            : [{ title: slide.title, imgDataUrl: slide.imgDataUrl, chartNotes: slide.chartNotes || [], contextText: '' }];
+
+          if (chartItems.length === 1) {
+            const single = chartItems[0];
+            const notesHtml = (single.chartNotes && single.chartNotes.length)
+              ? `<div class="deck-slide-notes">${single.chartNotes.map(n => `<p class="chart-info-note">${escapeHtml(n)}</p>`).join('')}</div>`
+              : '';
+            bodyHtml = `
+              <div class="deck-chart-stage">
+                <div class="deck-chart-single-img-box">
+                  <img src="${single.imgDataUrl}" alt="${escapeHtml(single.title)}" />
+                </div>
+                ${notesHtml}
+              </div>
+            `;
+          } else {
+            const nCharts = Math.min(4, chartItems.length);
+            const layoutCls = nCharts === 2 ? 'chart-layout-2' : (nCharts === 3 ? 'chart-layout-3' : 'chart-layout-4');
+            const titleCounts = {};
+            chartItems.forEach(c => {
+              const k = (c.title || '').trim().toLowerCase();
+              titleCounts[k] = (titleCounts[k] || 0) + 1;
+            });
+            const cellsHtml = chartItems.slice(0, 4).map(c => {
+              const showCtx = titleCounts[(c.title || '').trim().toLowerCase()] > 1 && c.contextText;
+              const cellNotes = (c.chartNotes && c.chartNotes.length)
+                ? `<div class="deck-chart-cell-notes">${c.chartNotes.map(n => `<span>${escapeHtml(n)}</span>`).join('')}</div>`
+                : '';
+              return `
+                <div class="deck-chart-cell">
+                  <div class="deck-chart-cell-hdr">
+                    <h4 class="deck-chart-cell-title">${escapeHtml(c.title)}</h4>
+                    ${showCtx ? `<div class="deck-chart-cell-ctx">${escapeHtml(c.contextText)}</div>` : ''}
+                  </div>
+                  <div class="deck-chart-cell-img-wrap">
+                    <img src="${c.imgDataUrl}" alt="${escapeHtml(c.title)}" />
+                  </div>
+                  ${cellNotes}
+                </div>
+              `;
+            }).join('');
+            bodyHtml = `<div class="deck-chart-grid ${layoutCls}">${cellsHtml}</div>`;
+          }
         } else if (slide.kind === 'kpi') {
           const cards = slide.cards || [];
           const layoutCls = kpiLayoutClassForCount(cards.length);
@@ -8121,12 +8393,14 @@
         const inpTitle = document.getElementById('inp_deck_cover_title');
         const inpSub = document.getElementById('inp_deck_cover_subtitle');
         const selGroup = document.getElementById('sel_deck_kpi_group');
+        const selChartGroup = document.getElementById('sel_deck_chart_group');
 
         if (chkCover) chkCover.checked = state.coverEnabled;
         if (gridEl) gridEl.classList.toggle('hidden-cover', !state.coverEnabled);
         if (inpTitle && document.activeElement !== inpTitle) inpTitle.value = state.coverTitle;
         if (inpSub && document.activeElement !== inpSub) inpSub.value = state.coverSubtitle;
         if (selGroup) selGroup.value = String(state.kpiGroupSize || 4);
+        if (selChartGroup) selChartGroup.value = String(state.chartGroupSize || 1);
 
         const nItems = state.items.length;
         const { slides, itemSlideRanges } = buildSlidesAndMapping();
@@ -8162,6 +8436,15 @@
           const range = itemSlideRanges[item.id];
           const slideBadge = formatSlideBadge(range);
           const targetSlideIdx = range ? Math.max(0, range.start - 1) : 0;
+          const gm = String(item.groupMode || 'auto');
+          const chartGroupCtrl = item.type === 'chart'
+            ? `<select class="deck-item-group-sel" title="Agrupación de este gráfico en diapositiva" aria-label="Agrupación del gráfico">
+                 <option value="auto" ${gm === 'auto' ? 'selected' : ''}>Según general</option>
+                 <option value="1" ${gm === '1' ? 'selected' : ''}>1 solo (1×1)</option>
+                 <option value="2" ${gm === '2' ? 'selected' : ''}>Unir de a 2 (1×2)</option>
+                 <option value="4" ${gm === '4' ? 'selected' : ''}>Unir de a 4 (2×2)</option>
+               </select>`
+            : '';
           return `
             <div class="deck-item" data-idx="${idx}" data-id="${escapeHtml(item.id)}" data-slide-idx="${targetSlideIdx}" draggable="true">
               <div class="deck-drag-handle" title="Arrastrar para reordenar">⋮⋮</div>
@@ -8171,7 +8454,7 @@
               </div>
               <div class="deck-item-body">
                 <input type="text" class="deck-item-title-input" value="${escapeHtml(item.title)}" title="Editar título de la diapositiva" aria-label="Título de diapositiva" />
-                ${item.contextText ? `<div class="deck-item-ctx">${escapeHtml(item.contextText)}</div>` : ''}
+                ${(item.contextText || chartGroupCtrl) ? `<div class="deck-item-ctx-row">${item.contextText ? `<div class="deck-item-ctx">${escapeHtml(item.contextText)}</div>` : '<div class="deck-item-ctx"></div>'}${chartGroupCtrl}</div>` : ''}
                 <textarea rows="1" class="deck-item-note-input" placeholder="Agregar nota o conclusión ejecutiva opcional...">${escapeHtml(item.note || '')}</textarea>
               </div>
               <div class="deck-item-actions">
@@ -8189,9 +8472,18 @@
           if (!item) return;
 
           row.addEventListener('mousedown', (ev) => {
-            row.draggable = !ev.target.closest('input, textarea, button');
+            row.draggable = !ev.target.closest('input, textarea, button, select');
           });
           row.addEventListener('mouseup', () => { row.draggable = true; });
+
+          const grpSel = row.querySelector('.deck-item-group-sel');
+          if (grpSel) {
+            grpSel.addEventListener('change', (e) => {
+              item.groupMode = e.target.value || 'auto';
+              saveState();
+              renderDrawer();
+            });
+          }
 
           row.querySelector('.deck-thumb-frame').addEventListener('click', () => {
             openPreview(Number(row.dataset.slideIdx) || 0);
@@ -8214,7 +8506,7 @@
           row.querySelector('.deck-mini-btn.del').addEventListener('click', () => removeItem(idx));
 
           row.addEventListener('dragstart', (e) => {
-            if (e.target.closest('input, textarea, button')) {
+            if (e.target.closest('input, textarea, button, select')) {
               e.preventDefault();
               return;
             }
@@ -8305,6 +8597,13 @@
 
       function onKpiGroupChange(val) {
         state.kpiGroupSize = Number(val) || 4;
+        saveState();
+        renderDrawer();
+      }
+
+      function onChartGroupChange(val) {
+        const n = Number(val);
+        state.chartGroupSize = [1, 2, 4].includes(n) ? n : 1;
         saveState();
         renderDrawer();
       }
@@ -8522,6 +8821,7 @@
         onCoverToggle,
         onCoverFieldChange,
         onKpiGroupChange,
+        onChartGroupChange,
         openPreview,
         closePreview,
         stepPreview,
