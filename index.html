@@ -1184,7 +1184,7 @@
       left: 50%;
       bottom: 24px;
       transform: translateX(-50%) translateY(10px);
-      z-index: 9998;
+      z-index: 10035;
       background: #1f1f23;
       color: #ffffff;
       padding: 9px 16px;
@@ -1300,8 +1300,12 @@
       background: #fafafc;
     }
 
+    .deck-btn-ui:disabled,
+    .deck-btn-ui.is-muted {
+      opacity: 0.45;
+    }
+
     .deck-btn-ui:disabled {
-      opacity: 0.42;
       cursor: not-allowed;
       background: #fafafc;
       color: #666661;
@@ -1703,7 +1707,77 @@
       margin: 0 0 9px;
       font-size: 10.5px;
       color: #666661;
-      line-height: 1.35;
+      line-height: 1.38;
+    }
+
+    .deck-print-alt-link {
+      border: none;
+      background: none;
+      padding: 0;
+      margin-left: 4px;
+      color: #b91f38;
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .deck-print-alt-link:hover {
+      color: #e20039;
+    }
+
+    /* Modal de respaldo cuando el navegador / visor bloquea window.print() */
+    .deck-print-fallback-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 10020;
+      background: rgba(18, 18, 22, 0.68);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .deck-print-fallback-modal.open {
+      display: flex;
+    }
+
+    .deck-print-fallback-card {
+      width: min(460px, 96vw);
+      background: #ffffff;
+      border-radius: 12px;
+      border-top: 4px solid #e20039;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      padding: 18px 20px 16px;
+      color: #30302d;
+    }
+
+    .deck-print-fallback-card h4 {
+      margin: 0 0 7px;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #30302d;
+    }
+
+    .deck-print-fallback-card p {
+      margin: 0 0 12px;
+      font-size: 12px;
+      line-height: 1.48;
+      color: #52525b;
+    }
+
+    .deck-print-fallback-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .deck-print-fallback-actions .deck-btn-ui {
+      width: 100%;
+      height: 35px;
+      font-size: 12px;
     }
 
     .deck-drawer-ftr-btns {
@@ -1864,6 +1938,17 @@
 
     #deck_print_root {
       display: none;
+    }
+
+    body.deck-print-staging #deck_print_root {
+      display: block;
+      position: fixed;
+      left: -20000px;
+      top: 0;
+      width: 297mm;
+      opacity: 0;
+      pointer-events: none;
+      z-index: -1;
     }
 
     .deck-slide {
@@ -2410,7 +2495,8 @@
 
     @media print {
       .deck-add-btn, .deck-kpi-panel-bar, .btn-deck-open, .deck-fab,
-      .deck-drawer, .deck-drawer-backdrop, .deck-preview-modal, .deck-toast {
+      .deck-drawer, .deck-drawer-backdrop, .deck-preview-modal,
+      .deck-print-fallback-modal, .deck-toast {
         display: none !important;
       }
       #deck_print_root { display: none; }
@@ -2427,6 +2513,13 @@
       }
       body.deck-printing #deck_print_root {
         display: block !important;
+        position: static !important;
+        left: auto !important;
+        top: auto !important;
+        width: auto !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        z-index: auto !important;
         margin: 0 !important;
         padding: 0 !important;
       }
@@ -7247,13 +7340,26 @@
     <div class="deck-list" id="deck_items_list"></div>
 
     <div class="deck-drawer-ftr">
-      <p class="deck-print-tip">Tip PDF: en el diálogo de impresión elegí <strong>"Guardar como PDF"</strong> y activá <strong>"Gráficos de fondo"</strong>.</p>
+      <p class="deck-print-tip">Tip PDF: elegí <strong>"Guardar como PDF"</strong> y activá <strong>"Gráficos de fondo"</strong>.<button type="button" class="deck-print-alt-link" onclick="DeckBuilder.openStandalonePrintTab(true)" title="Abre la presentación en una pestaña independiente lista para imprimir o guardar como PDF">¿No abre? Vista imprimible</button></p>
       <div class="deck-drawer-ftr-btns">
         <button type="button" class="deck-btn-ui" id="btn_deck_preview" onclick="DeckBuilder.openPreview(0)">Vista Previa 16:9</button>
         <button type="button" class="deck-btn-ui primary" id="btn_deck_print" onclick="DeckBuilder.exportPDF()">Generar PDF</button>
       </div>
     </div>
   </aside>
+
+  <!-- Modal de respaldo si el navegador/visor bloquea window.print() -->
+  <div id="deck_print_fallback_modal" class="deck-print-fallback-modal" role="dialog" aria-modal="true" aria-label="Alternativas para generar PDF">
+    <div class="deck-print-fallback-card">
+      <h4>No se pudo abrir el diálogo directo de impresión</h4>
+      <p>Este navegador, visor embebido (ej. vista previa de Google Drive / Teams) o política del equipo bloqueó <code>window.print()</code>. Elegí una alternativa inmediata:</p>
+      <div class="deck-print-fallback-actions">
+        <button type="button" class="deck-btn-ui primary" onclick="DeckBuilder.openStandalonePrintTab(true)">1. Abrir vista imprimible en nueva pestaña</button>
+        <button type="button" class="deck-btn-ui" onclick="DeckBuilder.downloadStandalonePrintHtml()">2. Descargar presentación lista para PDF (.html)</button>
+        <button type="button" class="deck-btn-ui" onclick="DeckBuilder.closePrintFallback()">Cerrar (también podés usar Ctrl+P / ⌘+P)</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Modal Vista Previa 16:9 -->
   <div id="deck_preview_modal" class="deck-preview-modal" role="dialog" aria-modal="true" aria-label="Vista previa de presentación 16:9">
@@ -7351,6 +7457,22 @@
       let dragSrcIndex = -1;
       let toastTimer = null;
       let savedDocTitle = null;
+      let printWatchTimer = null;
+      const decodedImgPool = new Map();
+
+      function prewarmSlideImages() {
+        (state.items || []).forEach(it => {
+          if (it && it.imgDataUrl && !decodedImgPool.has(it.imgDataUrl)) {
+            const im = new Image();
+            im.decoding = 'sync';
+            im.src = it.imgDataUrl;
+            if (typeof im.decode === 'function') {
+              im.decode().catch(() => {});
+            }
+            decodedImgPool.set(it.imgDataUrl, im);
+          }
+        });
+      }
 
       function getBrandLogoSvg() {
         const tpl = document.getElementById('tpl_l2_brand_logo_svg');
@@ -7871,6 +7993,7 @@
 
       function addItem(item, toastMsg) {
         state.items.push(item);
+        prewarmSlideImages();
         saveState();
         syncCounters(true);
         if (isDrawerOpen) renderDrawer();
@@ -8260,7 +8383,7 @@
             bodyHtml = `
               <div class="deck-chart-stage">
                 <div class="deck-chart-single-img-box">
-                  <img src="${single.imgDataUrl}" alt="${escapeHtml(single.title)}" />
+                  <img src="${single.imgDataUrl}" alt="${escapeHtml(single.title)}" decoding="sync" loading="eager" />
                 </div>
                 ${notesHtml}
               </div>
@@ -8285,7 +8408,7 @@
                     ${showCtx ? `<div class="deck-chart-cell-ctx">${escapeHtml(c.contextText)}</div>` : ''}
                   </div>
                   <div class="deck-chart-cell-img-wrap">
-                    <img src="${c.imgDataUrl}" alt="${escapeHtml(c.title)}" />
+                    <img src="${c.imgDataUrl}" alt="${escapeHtml(c.title)}" decoding="sync" loading="eager" />
                   </div>
                   ${cellNotes}
                 </div>
@@ -8415,8 +8538,8 @@
         const btnPrev = document.getElementById('btn_deck_preview');
         const btnPrn = document.getElementById('btn_deck_print');
         if (btnClr) btnClr.disabled = nItems === 0;
-        if (btnPrev) btnPrev.disabled = nSlides === 0;
-        if (btnPrn) btnPrn.disabled = nSlides === 0;
+        if (btnPrev) btnPrev.classList.toggle('is-muted', nSlides === 0);
+        if (btnPrn) btnPrn.classList.toggle('is-muted', nSlides === 0);
 
         const listEl = document.getElementById('deck_items_list');
         if (!listEl) return;
@@ -8610,6 +8733,7 @@
 
       function openDrawer() {
         isDrawerOpen = true;
+        prewarmSlideImages();
         renderDrawer();
         document.getElementById('deck_drawer')?.classList.add('open');
         document.getElementById('deck_drawer_backdrop')?.classList.add('open');
@@ -8688,9 +8812,10 @@
       }
 
       function openPreview(startIdx = 0) {
+        prewarmSlideImages();
         const { slides } = buildSlidesAndMapping();
-        if (!slides.length) {
-          showToast('Agregá al menos un elemento antes de abrir la vista previa.');
+        if (!slides.length || (state.items.length === 0 && !state.coverEnabled)) {
+          showToast('La presentación está vacía en este navegador. Agregá gráficos, tablas o KPIs con (+) primero.');
           return;
         }
         currentPreviewIdx = startIdx;
@@ -8713,8 +8838,18 @@
       }
 
       // --------------------------------------------------------------------
-      // EXPORTACIÓN PDF VECTORIAL NATIVO (@media print + window.print)
+      // EXPORTACIÓN PDF VECTORIAL NATIVO (@media print + window.print SÍNCRONO)
       // --------------------------------------------------------------------
+      function ensurePrintPageStyle() {
+        let styleEl = document.getElementById('deck_page_style_override');
+        if (!styleEl) {
+          styleEl = document.createElement('style');
+          styleEl.id = 'deck_page_style_override';
+          styleEl.textContent = '@media print { @page { size: 297mm 167mm; margin: 0; } }';
+          document.head.appendChild(styleEl);
+        }
+      }
+
       function populatePrintRoot() {
         const { slides } = buildSlidesAndMapping();
         const printRoot = document.getElementById('deck_print_root');
@@ -8724,7 +8859,11 @@
       }
 
       function cleanupAfterPrint() {
-        document.body.classList.remove('deck-printing');
+        if (printWatchTimer) {
+          clearTimeout(printWatchTimer);
+          printWatchTimer = null;
+        }
+        document.body.classList.remove('deck-printing', 'deck-print-staging');
         const st = document.getElementById('deck_page_style_override');
         if (st) st.remove();
         const printRoot = document.getElementById('deck_print_root');
@@ -8735,49 +8874,286 @@
         }
       }
 
-      async function exportPDF() {
+      function openPrintFallback() {
+        document.getElementById('deck_print_fallback_modal')?.classList.add('open');
+      }
+
+      function closePrintFallback() {
+        document.getElementById('deck_print_fallback_modal')?.classList.remove('open');
+      }
+
+      function buildStandalonePrintHtml(autoPrint = false) {
+        const { slides } = buildSlidesAndMapping();
+        if (!slides.length) return '';
+        const slidesHtml = slides.map((sl, idx) => renderSlideHtml(sl, idx, slides.length)).join('');
+        const cleanTitle = (state.coverTitle || 'Presentacion_La_Segunda_Personas')
+          .replace(/[\\/:*?"<>|]+/g, ' ')
+          .trim() || 'Presentacion_La_Segunda_Personas';
+
+        const inlineStyles = Array.from(document.querySelectorAll('head style'))
+          .filter(s => s.id !== 'deck_page_style_override')
+          .map(s => s.textContent || '')
+          .join('\n');
+
+        const autoScript = autoPrint
+          ? `<script>window.addEventListener('load', function(){ setTimeout(function(){ try { window.focus(); window.print(); } catch(e){} }, 280); });<\/script>`
+          : '';
+
+        return `<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escapeHtml(cleanTitle)}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>${inlineStyles}</style>
+  <style>
+    @page { size: 297mm 167mm; margin: 0; }
+    html, body.deck-standalone-body {
+      margin: 0;
+      padding: 0;
+      background: #18181c;
+      font-family: 'Sora', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .deck-standalone-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: #202026;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+      color: #ffffff;
+      padding: 10px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .deck-standalone-bar-info {
+      font-size: 12.5px;
+      color: #e4e4e7;
+    }
+    .deck-standalone-bar-info strong { color: #ffffff; }
+    .deck-standalone-bar-btns {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    body.deck-standalone-body #deck_print_root {
+      display: flex !important;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      padding: 20px 12px 36px;
+    }
+    body.deck-standalone-body #deck_print_root .deck-slide {
+      box-shadow: 0 12px 34px rgba(0,0,0,0.42);
+    }
+    @media print {
+      html, body.deck-standalone-body {
+        background: #ffffff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .deck-standalone-bar { display: none !important; }
+      body.deck-standalone-body #deck_print_root {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      body.deck-standalone-body #deck_print_root .deck-slide {
+        box-shadow: none !important;
+        margin: 0 !important;
+        break-after: page;
+        page-break-after: always;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      body.deck-standalone-body #deck_print_root .deck-slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body class="deck-standalone-body">
+  <div class="deck-standalone-bar">
+    <div class="deck-standalone-bar-info">
+      <strong>${escapeHtml(cleanTitle)}</strong> · ${slides.length} ${slides.length === 1 ? 'diapositiva' : 'diapositivas'} (16:9) — Elegí <strong>"Guardar como PDF"</strong> y activá <strong>"Gráficos de fondo"</strong>.
+    </div>
+    <div class="deck-standalone-bar-btns">
+      <button type="button" class="deck-btn-ui primary" onclick="window.print()">Guardar como PDF / Imprimir</button>
+    </div>
+  </div>
+  <div id="deck_print_root">${slidesHtml}</div>
+  ${autoScript}
+</body>
+</html>`;
+      }
+
+      function downloadStandalonePrintHtml() {
         if (state.items.length === 0 && !state.coverEnabled) {
-          showToast('Agregá al menos un elemento antes de generar el PDF.');
+          showToast('La presentación está vacía en este navegador. Agregá elementos con (+) primero.');
           return;
         }
+        const htmlDoc = buildStandalonePrintHtml(false);
+        if (!htmlDoc) {
+          showToast('Agregá al menos un elemento con (+) antes de exportar.');
+          return;
+        }
+        const cleanFileTitle = ((state.coverTitle || 'Presentacion_La_Segunda_Personas')
+          .replace(/[\\/:*?"<>|]+/g, '_')
+          .replace(/\s+/g, '_')
+          .trim() || 'Presentacion_La_Segunda_Personas') + '.html';
+        const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = cleanFileTitle;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+        closePrintFallback();
+        showToast('Archivo descargado: abrilo en Chrome o Edge y presioná Guardar como PDF.');
+      }
+
+      function openStandalonePrintTab(autoPrint = true) {
+        if (state.items.length === 0 && !state.coverEnabled) {
+          showToast('La presentación está vacía en este navegador. Agregá elementos con (+) primero.');
+          return;
+        }
+        const htmlDoc = buildStandalonePrintHtml(autoPrint);
+        if (!htmlDoc) {
+          showToast('Agregá al menos un elemento con (+) antes de generar el PDF.');
+          return;
+        }
+        closePrintFallback();
+        let win = null;
+        try {
+          win = window.open('', '_blank');
+        } catch (_) {
+          win = null;
+        }
+        if (!win || !win.document) {
+          downloadStandalonePrintHtml();
+          return;
+        }
+        win.document.open();
+        win.document.write(htmlDoc);
+        win.document.close();
+      }
+
+      function isSandboxedWithoutModals() {
+        try {
+          if (window.frameElement && window.frameElement.hasAttribute('sandbox')) {
+            const sb = window.frameElement.getAttribute('sandbox') || '';
+            if (!/\ballow-modals\b/i.test(sb)) return true;
+          }
+        } catch (_) {
+          // Cross-origin iframe: probamos window.print() y vigilamos ciclo de impresión
+        }
+        return false;
+      }
+
+      function exportPDF() {
+        if (state.items.length === 0 && !state.coverEnabled) {
+          showToast('La presentación está vacía en este navegador. Agregá gráficos, tablas o KPIs con (+) primero.');
+          return;
+        }
+        prewarmSlideImages();
         const count = populatePrintRoot();
         if (!count) {
-          showToast('Agregá al menos un elemento antes de generar el PDF.');
+          showToast('La presentación está vacía en este navegador. Agregá gráficos, tablas o KPIs con (+) primero.');
+          return;
+        }
+        if (state.items.length === 0 && state.coverEnabled) {
+          showToast('Nota: en este navegador no hay ítems cargados (+); imprimiendo carátula.');
+        }
+
+        if (isSandboxedWithoutModals() || typeof window.print !== 'function') {
+          cleanupAfterPrint();
+          openPrintFallback();
           return;
         }
 
-        let styleEl = document.getElementById('deck_page_style_override');
-        if (!styleEl) {
-          styleEl = document.createElement('style');
-          styleEl.id = 'deck_page_style_override';
-          styleEl.textContent = '@media print { @page { size: 297mm 167mm; margin: 0; } }';
-          document.head.appendChild(styleEl);
-        }
+        ensurePrintPageStyle();
 
-        savedDocTitle = document.title;
+        if (savedDocTitle === null) savedDocTitle = document.title;
         const cleanFileTitle = (state.coverTitle || 'Presentacion_La_Segunda_Personas')
           .replace(/[\\/:*?"<>|]+/g, ' ')
           .trim();
         if (cleanFileTitle) document.title = cleanFileTitle;
 
         const printRoot = document.getElementById('deck_print_root');
-        const imgs = Array.from(printRoot.querySelectorAll('img'));
-        await Promise.all(imgs.map(img => (img.decode ? img.decode().catch(() => {}) : Promise.resolve())));
+        document.body.classList.add('deck-print-staging', 'deck-printing');
+        if (printRoot) void printRoot.offsetHeight;
 
-        document.body.classList.add('deck-printing');
-        window.addEventListener('afterprint', cleanupAfterPrint, { once: true });
-        requestAnimationFrame(() => {
+        let sawPrintDialog = false;
+        const markPrintSeen = () => { sawPrintDialog = true; };
+        window.addEventListener('beforeprint', markPrintSeen, { once: true });
+        window.addEventListener('blur', markPrintSeen, { once: true });
+        const mql = window.matchMedia ? window.matchMedia('print') : null;
+        const onMql = (e) => { if (e && e.matches) sawPrintDialog = true; };
+        if (mql) {
+          if (mql.matches) sawPrintDialog = true;
+          if (mql.addEventListener) mql.addEventListener('change', onMql);
+          else if (mql.addListener) mql.addListener(onMql);
+        }
+
+        const detachProbes = () => {
+          window.removeEventListener('beforeprint', markPrintSeen);
+          window.removeEventListener('blur', markPrintSeen);
+          if (mql) {
+            if (mql.removeEventListener) mql.removeEventListener('change', onMql);
+            else if (mql.removeListener) mql.removeListener(onMql);
+          }
+        };
+
+        // Llamada 100 % SÍNCRONA dentro del click del usuario para no perder User Activation en Safari / Firefox / Edge
+        const t0 = performance.now();
+        let printThrew = false;
+        try {
           window.print();
-        });
+        } catch (err) {
+          printThrew = true;
+        }
+        if (performance.now() - t0 > 120) {
+          sawPrintDialog = true;
+        }
+
+        if (printThrew) {
+          detachProbes();
+          cleanupAfterPrint();
+          openPrintFallback();
+          return;
+        }
+
+        if (printWatchTimer) clearTimeout(printWatchTimer);
+        printWatchTimer = setTimeout(() => {
+          detachProbes();
+          if (!sawPrintDialog && document.hasFocus()) {
+            cleanupAfterPrint();
+            openPrintFallback();
+          }
+        }, 650);
       }
 
       function init() {
         injectCaptureButtons();
+        prewarmSlideImages();
         syncCounters(false);
 
         window.addEventListener('resize', resizePreviewSlide);
 
         document.addEventListener('keydown', (e) => {
+          if (document.getElementById('deck_print_fallback_modal')?.classList.contains('open') && e.key === 'Escape') {
+            e.preventDefault();
+            closePrintFallback();
+            return;
+          }
           if (isPreviewOpen) {
             if (e.key === 'Escape') {
               e.preventDefault();
@@ -8802,12 +9178,21 @@
 
         window.addEventListener('beforeprint', () => {
           if (isPreviewOpen || isDrawerOpen || document.body.classList.contains('deck-printing')) {
+            ensurePrintPageStyle();
             const printRoot = document.getElementById('deck_print_root');
             if (!document.body.classList.contains('deck-printing') || (printRoot && !printRoot.children.length)) {
               const n = populatePrintRoot();
               if (n > 0) document.body.classList.add('deck-printing');
             }
           }
+        });
+
+        window.addEventListener('afterprint', () => {
+          setTimeout(() => {
+            if (!window.matchMedia || !window.matchMedia('print').matches) {
+              cleanupAfterPrint();
+            }
+          }, 180);
         });
       }
 
@@ -8825,7 +9210,10 @@
         openPreview,
         closePreview,
         stepPreview,
-        exportPDF
+        exportPDF,
+        openStandalonePrintTab,
+        downloadStandalonePrintHtml,
+        closePrintFallback
       };
     })();
 
